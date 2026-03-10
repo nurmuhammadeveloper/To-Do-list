@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+
+
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cyan:   #00e5ff;
+            --lime:   #c6ff00;
+            --pink:   #ff2d7a;
+            --amber:  #ffb300;
+            --violet: #c77dff;
+            --teal:   #00ffb2;
+            --coral:  #ff6b35;
+            --sky:    #38bdf8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 60px 20px 80px;
+            font-family: 'Syne', sans-serif;
+            position: relative;
+            overflow-x: hidden;
+
+            /* Vibrant animated gradient background */
+            background: linear-gradient(135deg,
+                #0d0221 0%,
+                #1a0533 15%,
+                #0a1a3a 30%,
+                #0d2d1a 50%,
+                #2d0a1a 65%,
+                #1a1a00 80%,
+                #0a0a2d 100%
+            );
+        }
+
+        /* Glowing blobs */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 600px 500px at 10% 20%, rgba(0,229,255,0.18) 0%, transparent 60%),
+                radial-gradient(ellipse 500px 600px at 90% 10%, rgba(255,45,122,0.2) 0%, transparent 55%),
+                radial-gradient(ellipse 700px 400px at 50% 90%, rgba(198,255,0,0.15) 0%, transparent 55%),
+                radial-gradient(ellipse 400px 500px at 80% 70%, rgba(199,125,255,0.18) 0%, transparent 55%),
+                radial-gradient(ellipse 500px 400px at 20% 80%, rgba(0,255,178,0.12) 0%, transparent 55%);
+            pointer-events: none;
+            z-index: 0;
+            animation: blobShift 12s ease-in-out infinite alternate;
+        }
+
+        @keyframes blobShift {
+            0%   { opacity: 1; transform: scale(1) rotate(0deg); }
+            100% { opacity: 0.8; transform: scale(1.05) rotate(2deg); }
+        }
+
+        /* Noise grain overlay */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* ── HEADER ── */
+        header { margin-bottom: 40px; }
+
+        .label {
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            color: rgba(255,255,255,0.35);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 34px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.03em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-shadow: 0 0 40px rgba(0,229,255,0.3);
+        }
+
+        .logo-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--cyan);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 0 20px rgba(0,229,255,0.5), 0 0 60px rgba(0,229,255,0.15);
+        }
+
+        .logo-mark svg { width: 18px; height: 18px; }
+
+        /* ── INPUT ── */
+        .input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .form-control {
+            flex: 1;
+            padding: 13px 16px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'Syne', sans-serif;
+            color: #fff;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+            backdrop-filter: blur(12px);
+        }
+
+        .form-control::placeholder { color: rgba(255,255,255,0.25); }
+
+        .form-control:focus {
+            border-color: var(--cyan);
+            background: rgba(0,229,255,0.06);
+            box-shadow: 0 0 0 3px rgba(0,229,255,0.1), 0 0 20px rgba(0,229,255,0.08);
+        }
+
+        .add-btn {
+            padding: 13px 20px;
+            background: var(--cyan);
+            color: #000;
+            border: none;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            font-family: 'Space Mono', monospace;
+            cursor: pointer;
+            transition: all 0.18s;
+            white-space: nowrap;
+            letter-spacing: 0.04em;
+            box-shadow: 0 0 20px rgba(0,229,255,0.4), 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(0,229,255,0.6), 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .add-btn:active { transform: translateY(0); }
+
+        /* ── FILTERS ── */
+        .filter-buttons {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 24px;
+        }
+
+        .filter-btn {
+            padding: 7px 18px;
+            background: rgba(255,255,255,0.05);
+            color: rgba(255,255,255,0.35);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            font-size: 10px;
+            font-family: 'Space Mono', monospace;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.08em;
+            backdrop-filter: blur(8px);
+        }
+
+        .filter-btn:hover {
+            color: rgba(255,255,255,0.6);
+            border-color: rgba(255,255,255,0.15);
+        }
+
+        .filter-btn.active {
+            color: #000;
+            background: var(--lime);
+            border-color: var(--lime);
+            font-weight: 700;
+            box-shadow: 0 0 16px rgba(198,255,0,0.4);
+        }
+
+        /* ── LIST ── */
+        .list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+
+        .list li {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(16px);
+            padding: 13px 14px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.08);
+            animation: slideIn 0.25s cubic-bezier(0.22,1,0.36,1);
+            transition: border-color 0.2s, opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Glowing left accent */
+        .list li::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 3px;
+            background: var(--item-accent, var(--cyan));
+            border-radius: 12px 0 0 12px;
+            box-shadow: 0 0 10px var(--item-accent, var(--cyan));
+        }
+
+        .list li:hover {
+            border-color: rgba(255,255,255,0.15);
+            transform: translateX(3px);
+            box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+        }
+
+        .list li.completed { opacity: 0.3; }
+        .list li.completed .task-text { text-decoration: line-through; color: rgba(255,255,255,0.4); }
+
+        .task-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            cursor: pointer;
+            padding-left: 8px;
+        }
+
+        /* Checkbox */
+        .checkbox {
+            width: 18px;
+            height: 18px;
+            border: 1.5px solid var(--item-accent, var(--cyan));
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .checkbox svg { display: none; width: 10px; height: 10px; }
+
+        .list li.completed .checkbox {
+            background: var(--item-accent, var(--cyan));
+            border-color: var(--item-accent, var(--cyan));
+            box-shadow: 0 0 8px var(--item-accent, var(--cyan));
+        }
+
+        .list li.completed .checkbox svg { display: block; }
+
+        /* Sticker */
+        .task-sticker {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-family: 'Space Mono', monospace;
+            font-size: 13px;
+            font-weight: 700;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            background: var(--sticker-bg);
+            color: var(--sticker-color);
+            border: 1.5px solid var(--sticker-border);
+            box-shadow: 0 0 10px var(--sticker-glow);
+        }
+
+        .list li:hover .task-sticker {
+            transform: rotate(-8deg) scale(1.1);
+            box-shadow: 0 0 18px var(--sticker-glow);
+        }
+
+        .list li.completed .task-sticker { filter: saturate(0) brightness(0.5); box-shadow: none; }
+
+        .task-info { display: flex; flex-direction: column; gap: 2px; }
+
+        .task-text { font-size: 14px; color: rgba(255,255,255,0.9); font-weight: 500; line-height: 1.4; }
+
+        .timestamp {
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            color: rgba(255,255,255,0.25);
+        }
+
+        .delete-btn {
+            padding: 5px 10px;
+            background: transparent;
+            color: rgba(255,255,255,0.2);
+            border: 1px solid transparent;
+            border-radius: 5px;
+            font-size: 10px;
+            font-family: 'Space Mono', monospace;
+            cursor: pointer;
+            transition: all 0.18s;
+            margin-left: 8px;
+            letter-spacing: 0.03em;
+        }
+
+        .delete-btn:hover {
+            color: var(--pink);
+            border-color: rgba(255,45,122,0.35);
+            background: rgba(255,45,122,0.08);
+            box-shadow: 0 0 10px rgba(255,45,122,0.15);
+        }
+
+        /* Empty */
+        .empty-message {
+            display: flex !important;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 48px 20px !important;
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            color: rgba(255,255,255,0.25) !important;
+            background: rgba(255,255,255,0.03) !important;
+            border: 1px dashed rgba(255,255,255,0.1) !important;
+            border-radius: 12px;
+            cursor: default !important;
+            backdrop-filter: blur(8px);
+        }
+
+        .empty-message:hover { transform: none !important; }
+
+        .empty-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1.5px dashed rgba(255,255,255,0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 4px;
+        }
+
+        .empty-icon svg { width: 14px; height: 14px; }
+
+        /* Stats */
+        .stats {
+            margin-top: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .stats-text {
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            color: rgba(255,255,255,0.25);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 0.05em;
+        }
+
+        .count-pill {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 3px 10px;
+            font-size: 10px;
+            color: rgba(255,255,255,0.45);
+        }
+
+        .done-pill {
+            background: rgba(0,255,178,0.08);
+            border: 1px solid rgba(0,255,178,0.2);
+            border-radius: 20px;
+            padding: 3px 10px;
+            font-size: 10px;
+            color: var(--teal);
+            box-shadow: 0 0 10px rgba(0,255,178,0.1);
+        }
+
+        .clear-btn {
+            padding: 6px 14px;
+            background: rgba(255,255,255,0.04);
+            color: rgba(255,255,255,0.25);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 6px;
+            font-size: 10px;
+            font-family: 'Space Mono', monospace;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.05em;
+            backdrop-filter: blur(8px);
+        }
+
+        .clear-btn:hover {
+            color: var(--pink);
+            border-color: rgba(255,45,122,0.3);
+            background: rgba(255,45,122,0.06);
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; transform: translateX(24px); }
+        }
+
+        .fade-out { animation: fadeOut 0.2s ease forwards !important; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <p class="label">workspace / tasks</p>
+        <h1>
+            <span class="logo-mark">
+                <svg viewBox="0 0 18 18" fill="none">
+                    <rect x="2" y="3"  width="14" height="2" rx="1" fill="#000"/>
+                    <rect x="2" y="8"  width="10" height="2" rx="1" fill="#000"/>
+                    <rect x="2" y="13" width="6"  height="2" rx="1" fill="#000"/>
+                </svg>
+            </span>
+            Todo List
+        </h1>
+    </header>
+
+    <div class="input-group">
+        <input
+            type="text"
+            placeholder="Yangi vazifa yozing..."
+            class="form-control"
+            id="todoInput"
+            autofocus
+        >
+        <button class="add-btn" onclick="addTask()">+ QO'SHISH</button>
+    </div>
+
+    <div class="filter-buttons">
+        <button class="filter-btn active" onclick="filterTasks('all', this)">HAMMASI</button>
+        <button class="filter-btn" onclick="filterTasks('active', this)">FAOL</button>
+        <button class="filter-btn" onclick="filterTasks('completed', this)">BAJARILGAN</button>
+    </div>
+
+    <ul class="list" id="todoList"></ul>
+
+    <div class="stats">
+        <div class="stats-text">
+            <span class="count-pill"><span id="totalCount">0</span> VAZIFA</span>
+            <span class="done-pill"><span id="completedCount">0</span> BAJARILGAN</span>
+        </div>
+        <button class="clear-btn" onclick="clearCompleted()">TOZALASH</button>
+    </div>
+</div>
+
+<script>
+    const THEMES = [
+        { accent:'#00e5ff', bg:'rgba(0,229,255,0.1)',   border:'rgba(0,229,255,0.3)',   color:'#00e5ff', glow:'rgba(0,229,255,0.25)'  },
+        { accent:'#c6ff00', bg:'rgba(198,255,0,0.1)',   border:'rgba(198,255,0,0.3)',   color:'#c6ff00', glow:'rgba(198,255,0,0.25)'  },
+        { accent:'#ff2d7a', bg:'rgba(255,45,122,0.1)',  border:'rgba(255,45,122,0.3)',  color:'#ff2d7a', glow:'rgba(255,45,122,0.25)' },
+        { accent:'#ffb300', bg:'rgba(255,179,0,0.1)',   border:'rgba(255,179,0,0.3)',   color:'#ffb300', glow:'rgba(255,179,0,0.25)'  },
+        { accent:'#c77dff', bg:'rgba(199,125,255,0.1)', border:'rgba(199,125,255,0.3)', color:'#c77dff', glow:'rgba(199,125,255,0.25)'},
+        { accent:'#00ffb2', bg:'rgba(0,255,178,0.1)',   border:'rgba(0,255,178,0.3)',   color:'#00ffb2', glow:'rgba(0,255,178,0.25)'  },
+        { accent:'#ff6b35', bg:'rgba(255,107,53,0.1)',  border:'rgba(255,107,53,0.3)',  color:'#ff6b35', glow:'rgba(255,107,53,0.25)' },
+        { accent:'#38bdf8', bg:'rgba(56,189,248,0.1)',  border:'rgba(56,189,248,0.3)',  color:'#38bdf8', glow:'rgba(56,189,248,0.25)' },
+    ];
+
+    const SYMBOLS = ['◈','△','○','□','◇','⬡','⊕','✦','◉','⋆','⬟','⟡'];
+
+    let tasks = [];
+    let currentFilter = 'all';
+    let themeIndex = 0;
+
+    document.addEventListener('DOMContentLoaded', () => { loadTasks(); updateUI(); });
+
+    function nextTheme() {
+        const t = THEMES[themeIndex % THEMES.length];
+        themeIndex++;
+        return t;
+    }
+
+    function randomSymbol() {
+        return SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+    }
+
+    function addTask() {
+        const input = document.getElementById('todoInput');
+        const text = input.value.trim();
+        if (!text) { input.focus(); return; }
+
+        tasks.push({
+            id: Date.now(),
+            text,
+            completed: false,
+            symbol: randomSymbol(),
+            theme: nextTheme(),
+            timestamp: new Date().toLocaleString('uz-UZ', {
+                hour: '2-digit', minute: '2-digit',
+                day: '2-digit', month: '2-digit'
+            })
+        });
+
+        saveTasks(); updateUI();
+        input.value = ''; input.focus();
+    }
+
+    function toggleTask(id) {
+        const t = tasks.find(t => t.id === id);
+        if (t) { t.completed = !t.completed; saveTasks(); updateUI(); }
+    }
+
+    function deleteTask(id) {
+        const el = document.querySelector(`[data-id="${id}"]`);
+        const remove = () => { tasks = tasks.filter(t => t.id !== id); saveTasks(); updateUI(); };
+        if (el) { el.classList.add('fade-out'); setTimeout(remove, 220); } else remove();
+    }
+
+    function clearCompleted() {
+        const n = tasks.filter(t => t.completed).length;
+        if (!n) return;
+        if (confirm(`${n} ta bajarilgan vazifani o'chirasizmi?`)) {
+            tasks = tasks.filter(t => !t.completed);
+            saveTasks(); updateUI();
+        }
+    }
+
+    function filterTasks(filter, btn) {
+        currentFilter = filter;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        updateUI();
+    }
+
+    function getFiltered() {
+        if (currentFilter === 'active') return tasks.filter(t => !t.completed);
+        if (currentFilter === 'completed') return tasks.filter(t => t.completed);
+        return tasks;
+    }
+
+    function updateUI() {
+        const list = document.getElementById('todoList');
+        const filtered = getFiltered();
+
+        if (!filtered.length) {
+            const msgs = {
+                all:       'Hozircha vazifalar yo\'q',
+                active:    'Faol vazifalar yo\'q',
+                completed: 'Bajarilgan vazifalar yo\'q'
+            };
+            list.innerHTML = `
+                <li class="empty-message">
+                    <div class="empty-icon">
+                        <svg viewBox="0 0 14 14" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.2">
+                            <rect x="2" y="2" width="10" height="10" rx="2"/>
+                            <line x1="5" y1="7" x2="9" y2="7"/>
+                            <line x1="7" y1="5" x2="7" y2="9"/>
+                        </svg>
+                    </div>
+                    ${msgs[currentFilter]}
+                </li>`;
+        } else {
+            list.innerHTML = filtered.map(task => {
+                const th = task.theme || THEMES[0];
+                return `
+                <li data-id="${task.id}"
+                    class="${task.completed ? 'completed' : ''}"
+                    style="--item-accent:${th.accent}">
+                    <div class="task-content" onclick="toggleTask(${task.id})">
+                        <span class="checkbox">
+                            <svg viewBox="0 0 10 10" fill="none" stroke="#000" stroke-width="2">
+                                <polyline points="1.5,5 4,7.5 8.5,2.5"/>
+                            </svg>
+                        </span>
+                        <span class="task-sticker"
+                            style="--sticker-bg:${th.bg};--sticker-color:${th.color};--sticker-border:${th.border};--sticker-glow:${th.glow}">
+                            ${task.symbol || '◈'}
+                        </span>
+                        <div class="task-info">
+                            <span class="task-text">${escapeHtml(task.text)}</span>
+                            <span class="timestamp">${task.timestamp}</span>
+                        </div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteTask(${task.id})">O'CHIR</button>
+                </li>`;
+            }).join('');
+        }
+
+        document.getElementById('totalCount').textContent = tasks.length;
+        document.getElementById('completedCount').textContent = tasks.filter(t => t.completed).length;
+    }
+
+    function escapeHtml(text) {
+        const d = document.createElement('div');
+        d.textContent = text;
+        return d.innerHTML;
+    }
+
+    function saveTasks() { localStorage.setItem('tasks_v4', JSON.stringify(tasks)); }
+
+    function loadTasks() {
+        const s = localStorage.getItem('tasks_v4')
+               || localStorage.getItem('tasks_v3')
+               || localStorage.getItem('tasks_dark')
+               || localStorage.getItem('tasks');
+        if (s) {
+            tasks = JSON.parse(s);
+            tasks.forEach((t, i) => {
+                if (!t.theme)  t.theme  = THEMES[i % THEMES.length];
+                if (!t.symbol) t.symbol = randomSymbol();
+            });
+            themeIndex = tasks.length % THEMES.length;
+        }
+    }
+
+    document.getElementById('todoInput').addEventListener('keypress', e => {
+        if (e.key === 'Enter') addTask();
+    });
+    document.getElementById('todoInput').addEventListener('keydown', e => {
+        if (e.key === 'Escape') e.target.value = '';
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Delete' && document.activeElement.id !== 'todoInput') {
+            const active = tasks.filter(t => !t.completed);
+            if (active.length) deleteTask(active[active.length - 1].id);
+        }
+    });
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+    <script src="js.js" ></script>
+</body>
+</html>
